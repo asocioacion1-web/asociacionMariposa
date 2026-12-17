@@ -13,7 +13,8 @@
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6"
   },
   "repository": {
     "type": "git",
@@ -23,6 +24,5 @@
     "url": "https://github.com/asocioacion1-web/asociacionMariposa/issues"
   },
   "homepage": "https://github.com/asocioacion1-web/asociacionMariposa#readme",
-  "author": "",
-  "devDependencies": {}
+  "author": ""
 }

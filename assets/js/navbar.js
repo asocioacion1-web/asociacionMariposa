@@ -40,6 +40,8 @@
   const enIndex = location.pathname === "/" || location.pathname === "/index.html";
   t("btnCrearNoticiaNav", !(esAdmin && enIndex));;
   t("btnCrearNoticiaMovil", !(esAdmin && enIndex));;
+  t("btnPanelNav", !esAdmin);
+  t("btnPanelMovil", !esAdmin);
  
   const persona = document.getElementById("btnPersona");
   persona?.classList.toggle("conectado", logueado);

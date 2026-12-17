@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de permisos</title>
+  <link rel="icon" type="image/png" href="/assets/imagenes/FundacionLogo.png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/navbar.css">
+
+  <style>
+    body {
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      color: #1f2d3a;
+      background: #f4f8fc;
+    }
+
+    .panel-main {
+      max-width: 1000px;
+      padding-top: 28px;
+      padding-bottom: 40px;
+    }
+
+    .panel-encabezado { text-align: center; margin-bottom: 20px; }
+    .panel-encabezado h1 { color: #12578f; font-weight: 800; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    .panel-encabezado p { color: #5b6b7b; max-width: 640px; margin: 8px auto 0; }
+
+    .panel-aviso-fijo {
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      background: #fff6dd;
+      color: #6b4e00;
+      font-size: .92rem;
+    }
+
+    #aviso {
+      min-height: 1.4em;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 700;
+    }
+    #aviso.ok { color: #1e8a4c; }
+    #aviso.error { color: #b00020; }
+
+    .tarjeta-tabla {
+      margin-bottom: 16px;
+      padding: 18px 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(12, 59, 102, .10);
+    }
+
+    .tarjeta-tabla h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #0c3b66; }
+    .tarjeta-tabla .detalle { margin: 2px 0 14px; font-size: .85rem; color: #5b6b7b; }
+
+    .rejilla-permisos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .permiso label { display: block; margin-bottom: 4px; font-size: .85rem; font-weight: 700; }
+
+    .permiso select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 2px solid #c9d1e0;
+      border-radius: 8px;
+      background: #fff;
+      font: inherit;
+      font-size: .92rem;
+    }
+
+    .permiso.cambiado select { border-color: #f5b833; background: #fffaf0; }
+    .permiso .advertencia { margin: 4px 0 0; font-size: .78rem; color: #b45309; min-height: 1em; }
+
+    .barra-guardar {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px -12px 0;
+      padding: 12px 16px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 -4px 18px rgba(12, 59, 102, .15);
+    }
+
+    .barra-guardar .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .p-btn {
+      padding: .55rem 1.3rem;
+      border: 0;
+      border-radius: 50px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .p-btn-principal { background: #ffc94d; color: #0c3b66; }
+    .p-btn-principal:not(:disabled):hover { background: #ffd873; }
+    .p-btn-gris { background: #e9eef4; color: #0c3b66; }
+
+    details.reglas { margin-top: 24px; }
+    details.reglas summary { cursor: pointer; font-weight: 700; color: #12578f; }
+    .reglas-tabla { width: 100%; margin-top: 10px; font-size: .8rem; border-collapse: collapse; }
+    .reglas-tabla th, .reglas-tabla td { padding: 6px 8px; border-bottom: 1px solid #e3e9f0; vertical-align: top; }
+    .reglas-tabla code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
+    .scroll-x { overflow-x: auto; }
+
+    .nota-final { margin-top: 18px; font-size: .85rem; color: #5b6b7b; }
+
+    dialog.ventana-panel {
+      width: min(92vw, 520px);
+      max-height: 90vh;
+      padding: 24px;
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+    }
+    dialog.ventana-panel::backdrop { background: rgba(0, 0, 0, .55); }
+    dialog.ventana-panel h2 { margin: 0 0 10px; font-size: 1.25rem; color: #12578f; font-weight: 800; }
+    dialog.ventana-panel ul { padding-left: 1.1rem; }
+    dialog.ventana-panel li { margin-bottom: 6px; overflow-wrap: anywhere; }
+    .ventana-acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    @media (max-width: 575.98px) {
+      .panel-main { padding-top: 18px; }
+      .tarjeta-tabla { padding: 14px; }
+      .barra-guardar { margin-left: 0; margin-right: 0; }
+      .barra-guardar .botones { width: 100%; }
+      .barra-guardar .p-btn { flex: 1; }
+      .ventana-acciones { flex-direction: column-reverse; }
+      .ventana-acciones .p-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar-placeholder"></div>
+
+  <main class="panel-main container">
+    <header class="panel-encabezado">
+      <h1>Panel de permisos</h1>
+      <p>Elegí quién puede ver, agregar, editar o borrar en cada sección de la página.</p>
+    </header>
+
+    <div class="panel-aviso-fijo">
+      Los cambios se aplican en cuanto confirmás. Los administradores <strong>siempre</strong> conservan el acceso, así que no hay riesgo de quedarse afuera.
+    </div>
+
+    <p id="aviso" role="status"></p>
+
+    <div id="tablas"></div>
+
+    <div class="barra-guardar">
+      <span id="contador">Sin cambios</span>
+      <div class="botones">
+        <button type="button" class="p-btn p-btn-gris" id="btnDescartar" disabled>Descartar</button>
+        <button type="button" class="p-btn p-btn-principal" id="btnGuardar" disabled>Guardar cambios</button>
+      </div>
+    </div>
+
+    <p class="nota-final">
+      Si "Ver" es más restrictivo que "Editar" o "Borrar", esas personas no podrán editar ni borrar lo que no pueden ver.
+    </p>
+
+    <details class="reglas" id="detalleReglas">
+      <summary>Ver las reglas activas en la base de datos</summary>
+      <div class="scroll-x" id="reglas"></div>
+    </details>
+  </main>
+
+  <dialog id="modalConfirmar" class="ventana-panel">
+    <h2>¿Aplicar estos cambios?</h2>
+    <ul id="listaCambios"></ul>
+    <div class="ventana-acciones">
+      <button type="button" class="p-btn p-btn-gris" id="cancelarConfirmar">Cancelar</button>
+      <button type="button" class="p-btn p-btn-principal" id="aceptarConfirmar">Aplicar</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/navbar.js"></script>
+  <script src="/assets/js/modal-zoom.js"></script>
+  <script type="module">
+    const TABLAS = [
+      { id: "galeria", nombre: "Galería", detalle: "Las fotos de la galería." },
+      { id: "productos", nombre: "Productos", detalle: "Los productos de la tienda." },
+      { id: "historias", nombre: "Mural (historias)", detalle: "Los alumnos solo pueden editar o borrar sus propios textos." },
+      { id: "noticias", nombre: "Noticias", detalle: "Las noticias del inicio." },
+      { id: "destacados", nombre: "Jóvenes destacados", detalle: "Los jóvenes del apartado del inicio." },
+    ];
+
+    const ACCIONES = [
+      { id: "ver", nombre: "Quién puede ver" },
+      { id: "crear", nombre: "Quién puede agregar" },
+      { id: "editar", nombre: "Quién puede editar" },
+      { id: "borrar", nombre: "Quién puede borrar" },
+    ];
+
+    const NIVELES = {
+      todos: "Todos (también invitados)",
+      logueados: "Cualquier usuario con sesión",
+      alumnos: "Alumnos y administradores",
+      admin: "Solo administradores",
+    };
+
+    const PERMITIDOS = {
+      ver: ["todos", "logueados", "alumnos", "admin"],
+      crear: ["alumnos", "admin"],
+      editar: ["alumnos", "admin"],
+      borrar: ["alumnos", "admin"],
+    };
+
+    const ADVERTENCIAS = {
+      "ver:todos": "Los invitados podrán ver este contenido.",
+      "ver:admin": "Nadie más que los administradores lo verá.",
+      "crear:alumnos": "Los alumnos podrán agregar contenido.",
+      "editar:alumnos": "Los alumnos podrán editar contenido.",
+      "borrar:alumnos": "Los alumnos podrán borrar contenido.",
+    };
+
+    const contenedorTablas = document.getElementById("tablas");
+    const aviso = document.getElementById("aviso");
+    const contador = document.getElementById("contador");
+    const btnGuardar = document.getElementById("btnGuardar");
+    const btnDescartar = document.getElementById("btnDescartar");
+    const modalConfirmar = document.getElementById("modalConfirmar");
+    const listaCambios = document.getElementById("listaCambios");
+
+    let actual = {};
+    let pendiente = {};
+
+    function decir(texto, tipo = "") {
+      aviso.textContent = texto;
+      aviso.className = tipo;
+    }
+
+    let config;
+    try {
+      config = await (await fetch("/api/config")).json();
+    } catch (e) {
+      decir("No se pudo conectar con el servidor.", "error");
+      throw e;
+    }
+
+    const cliente = supabase.createClient(config.url, config.anonKey);
+
+    async function llamar(metodo, cuerpo) {
+      const { data: { session } } = await cliente.auth.getSession();
+      if (!session) {
+        window.location.replace("/public/login.html");
+        throw new Error("Sin sesión");
+      }
+
+      const respuesta = await fetch("/api/admin/permisos", {
+        method: metodo,
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      });
+
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) throw new Error(datos.error || "Ocurrió un error.");
+      return datos;
+    }
+
+    function nombreTabla(id) { return TABLAS.find((t) => t.id === id)?.nombre || id; }
+    function nombreAccion(id) { return ACCIONES.find((a) => a.id === id)?.nombre.replace("Quién puede ", "") || id; }
+
+    function dibujar() {
+      contenedorTablas.textContent = "";
+
+      TABLAS.forEach((tabla) => {
+        const tarjeta = document.createElement("section");
+        tarjeta.className = "tarjeta-tabla";
+
+        const titulo = document.createElement("h2");
+        titulo.textContent = tabla.nombre;
+        const detalle = document.createElement("p");
+        detalle.className = "detalle";
+        detalle.textContent = tabla.detalle;
+
+        const rejilla = document.createElement("div");
+        rejilla.className = "rejilla-permisos";
+
+        ACCIONES.forEach((accion) => {
+          const clave = `${tabla.id}.${accion.id}`;
+          const valorActual = actual[tabla.id]?.[accion.id];
+
+          const caja = document.createElement("div");
+          caja.className = "permiso";
+          caja.dataset.clave = clave;
+
+          const etiqueta = document.createElement("label");
+          etiqueta.htmlFor = `sel-${tabla.id}-${accion.id}`;
+          etiqueta.textContent = accion.nombre;
+
+          const select = document.createElement("select");
+          select.id = etiqueta.htmlFor;
+          select.dataset.tabla = tabla.id;
+          select.dataset.accion = accion.id;
+
+          PERMITIDOS[accion.id].forEach((nivel) => {
+            const opcion = document.createElement("option");
+            opcion.value = nivel;
+            opcion.textContent = NIVELES[nivel];
+            select.appendChild(opcion);
+          });
+
+          select.value = pendiente[clave] || valorActual || PERMITIDOS[accion.id][PERMITIDOS[accion.id].length - 1];
+
+          const nota = document.createElement("p");
+          nota.className = "advertencia";
+
+          select.addEventListener("change", () => alCambiar(select, caja, nota, valorActual));
+
+          caja.append(etiqueta, select, nota);
+          rejilla.appendChild(caja);
+
+          caja.classList.toggle("cambiado", select.value !== valorActual);
+          nota.textContent = ADVERTENCIAS[`${accion.id}:${select.value}`] || "";
+        });
+
+        tarjeta.append(titulo, detalle, rejilla);
+        contenedorTablas.appendChild(tarjeta);
+      });
+
+      actualizarContador();
+    }
+
+    function alCambiar(select, caja, nota, valorActual) {
+      const clave = caja.dataset.clave;
+
+      if (select.value === valorActual) delete pendiente[clave];
+      else pendiente[clave] = select.value;
+
+      caja.classList.toggle("cambiado", select.value !== valorActual);
+      nota.textContent = ADVERTENCIAS[`${select.dataset.accion}:${select.value}`] || "";
+      actualizarContador();
+    }
+
+    function actualizarContador() {
+      const n = Object.keys(pendiente).length;
+      contador.textContent = n === 0 ? "Sin cambios" : n === 1 ? "1 cambio sin guardar" : `${n} cambios sin guardar`;
+      btnGuardar.disabled = n === 0;
+      btnDescartar.disabled = n === 0;
+    }
+
+    function dibujarReglas(politicas) {
+      const cont = document.getElementById("reglas");
+      cont.textContent = "";
+
+      const tabla = document.createElement("table");
+      tabla.className = "reglas-tabla";
+
+      const cabecera = tabla.createTHead().insertRow();
+      ["Tabla", "Regla", "Acción", "Para", "Condición"].forEach((t) => {
+        const th = document.createElement("th");
+        th.textContent = t;
+        cabecera.appendChild(th);
+      });
+
+      const cuerpo = tabla.createTBody();
+      (politicas || []).forEach((p) => {
+        const fila = cuerpo.insertRow();
+        const condicion = [p.usando && `USING: ${p.usando}`, p.con_check && `CHECK: ${p.con_check}`].filter(Boolean).join("\n");
+        [nombreTabla(p.tabla), p.politica, p.comando, String(p.roles || "").replace(/[{}]/g, ""), condicion].forEach((texto, i) => {
+          const td = fila.insertCell();
+          if (i === 4) {
+            const code = document.createElement("code");
+            code.textContent = texto;
+            td.appendChild(code);
+          } else {
+            td.textContent = texto;
+          }
+        });
+      });
+
+      cont.appendChild(tabla);
+    }
+
+    async function cargar() {
+      const datos = await llamar("GET");
+
+      actual = {};
+      (datos.permisos || []).forEach((p) => {
+        (actual[p.tabla] ||= {})[p.accion] = p.nivel;
+      });
+
+      dibujar();
+      dibujarReglas(datos.politicas);
+    }
+
+    btnDescartar.addEventListener("click", () => {
+      pendiente = {};
+      decir("");
+      dibujar();
+    });
+
+    btnGuardar.addEventListener("click", () => {
+      listaCambios.textContent = "";
+
+      Object.entries(pendiente).forEach(([clave, nivel]) => {
+        const [tabla, accion] = clave.split(".");
+        const li = document.createElement("li");
+        li.textContent = `${nombreTabla(tabla)} · ${nombreAccion(accion)}: ${NIVELES[actual[tabla]?.[accion]] || "—"} → ${NIVELES[nivel]}`;
+        listaCambios.appendChild(li);
+      });
+
+      modalConfirmar.showModal();
+    });
+
+    document.getElementById("cancelarConfirmar").addEventListener("click", () => modalConfirmar.close());
+
+    document.getElementById("aceptarConfirmar").addEventListener("click", async () => {
+      const botonAceptar = document.getElementById("aceptarConfirmar");
+      botonAceptar.disabled = true;
+      btnGuardar.disabled = true;
+      decir("Aplicando cambios...");
+
+      const cambios = Object.entries(pendiente);
+      let aplicados = 0;
+
+      try {
+        for (const [clave, nivel] of cambios) {
+          const [tabla, accion] = clave.split(".");
+          await llamar("POST", { tabla, accion, nivel });
+          aplicados++;
+          delete pendiente[clave];
+        }
+
+        modalConfirmar.close();
+        await cargar();
+        decir(aplicados === 1 ? "Listo: se aplicó 1 cambio." : `Listo: se aplicaron ${aplicados} cambios.`, "ok");
+      } catch (e) {
+        modalConfirmar.close();
+        console.error(e);
+        await cargar().catch(() => {});
+        decir(`Se aplicaron ${aplicados} de ${cambios.length} cambios. Hubo un error: ${e.message}`, "error");
+      } finally {
+        botonAceptar.disabled = false;
+        actualizarContador();
+      }
+    });
+
+    try {
+      await cargar();
+    } catch (e) {
+      console.error(e);
+      decir(e.message || "No se pudieron cargar los permisos.", "error");
+    }
+  </script>
+</body>
+</html>

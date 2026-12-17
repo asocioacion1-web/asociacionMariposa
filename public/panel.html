@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de permisos</title>
+  <link rel="icon" type="image/png" href="/assets/imagenes/FundacionLogo.png">
+</head>
+<body>
+  <p id="mensaje" style="font-family: sans-serif; text-align: center; margin-top: 40px;">Cargando...</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (async () => {
+      const mensaje = document.getElementById("mensaje");
+
+      try {
+        const config = await (await fetch("/api/config")).json();
+        const cliente = supabase.createClient(config.url, config.anonKey);
+        const { data: { session } } = await cliente.auth.getSession();
+
+        if (!session) {
+          window.location.replace("/public/login.html");
+          return;
+        }
+
+        const respuesta = await fetch("/api/admin/panel", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+
+        if (!respuesta.ok) {
+          mensaje.textContent = "No autorizado.";
+          return;
+        }
+
+        const html = await respuesta.text();
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (e) {
+        console.error(e);
+        mensaje.textContent = "No se pudo cargar la página.";
+      }
+    })();
+  </script>
+</body>
+</html>
