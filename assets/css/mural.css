@@ -25,8 +25,8 @@ body {
         }
 
         .historias-encabezado { text-align: center; margin-bottom: 24px; }
-        .historias-encabezado h1 { color: #12578f; font-weight: 800; }
-        .historias-encabezado p  { color: #5b6b7b; max-width: 620px; margin: 8px auto 0; }
+        .historias-encabezado h1 { color: #032a49; font-weight: 800; } 
+        .historias-encabezado p  { color: #042c53; max-width: 620px; margin: 8px auto 0; }
 
         .historias-acciones {
             display: flex;
@@ -54,7 +54,7 @@ body {
 
         #avisoRol {
             text-align: center;
-            color: #5b6b7b;
+            color: #042c53;
             margin-bottom: 16px;
         }
 

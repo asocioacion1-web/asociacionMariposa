@@ -3,6 +3,23 @@
   --azul-700: #12578f;
   --azul-500: #2a86c9;
 }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+body > main,
+body > .historias-main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+footer {
+  margin-top: auto;
+  flex-shrink: 0;
+}
 
 #navbar {
   background: #fff;
